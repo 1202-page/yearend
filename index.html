@@ -2,10 +2,10 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2026 연말 결산</title>
-<meta name="description" content="올해의 음식, 노래, 헛돈까지 10가지 질문으로 한 해를 정리하고 2027년 목표를 적어 이미지나 PDF로 저장하세요.">
+<meta name="description" content="올해의 음식, 노래, 헛돈까지 10가지 질문으로 한 해를 정리하고 2027년 목표를 적어 이미지로 저장하세요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
-:root{color-scheme:light dark;--blue:#3137fd;--bg:light-dark(#f1f1f5,#0d0d13);--card:light-dark(#fff,#1b1b25);--ink:light-dark(#12121a,#f3f3f8);--soft:light-dark(#666674,#a3a3b4);--act:light-dark(#3137fd,#9296ff);--coral:#ff5b3a}
+:root{color-scheme:light dark;--blue:#3137fd;--bg:light-dark(#f1f1f5,#0d0d13);--card:light-dark(#fff,#1b1b25);--ink:light-dark(#12121a,#f3f3f8);--soft:light-dark(#666674,#a3a3b4);--act:light-dark(#3137fd,#9296ff)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
@@ -19,7 +19,7 @@ input,textarea{width:100%;border:0;background:none;padding:6px 0;border-radius:0
 textarea{overflow:hidden}
 ::placeholder{color:var(--soft);opacity:.8}
 button{min-height:46px;border:0;border-radius:14px;padding:10px 20px;font-weight:700;cursor:pointer;background:var(--card)}
-button:focus-visible,#score:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .hero,.end{background:var(--blue);color:#fff}
 .hero{padding-bottom:88px}
 .hero p{margin:14px 0 0}
@@ -39,10 +39,6 @@ button:focus-visible,#score:focus-visible{outline:3px solid var(--act);outline-o
 .a{font-weight:700;font-size:21px;line-height:1.35;letter-spacing:-.02em}
 .w{color:var(--soft);padding-top:0}
 .x{background:none;color:var(--soft);padding:8px;font-weight:500;font-size:14px;align-self:end}
-.sum{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--coral);color:#1c0702;border-radius:20px;margin-top:12px;padding:16px 22px;font-weight:700;font-size:20px}
-.sum span{display:flex;align-items:baseline;gap:6px}
-#score{width:2.3em;text-align:right;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em}
-#score::placeholder{color:#1c0702;opacity:.5}
 .add{margin-top:12px}
 .end .in{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
 .end button{background:#ffffff2e;margin-right:4px}
@@ -66,7 +62,6 @@ dialog::backdrop{background:#0009}
 <b id="cnt">0 / 10</b><div id="dots"></div><p id="stat" role="status"></p>
 </div></section>
 <section class="ans"><div class="in"><div class="list" id="qs"></div>
-<div class="sum"><label for="score">올해의 총점</label><span><input id="score" inputmode="numeric" maxlength="3" placeholder="0"> / 100</span></div>
 <button class="add" id="addc">질문 추가</button>
 </div></section>
 <section class="next"><div class="in"><h2>2027 목표</h2>
@@ -75,38 +70,19 @@ dialog::backdrop{background:#0009}
 <button class="add" id="addh">목표 추가</button>
 </div></section>
 <section class="end"><div class="in"><h2>다 적었다면 간직하기</h2>
-<div><button id="exp">이미지·PDF로 저장</button><button id="copy">글로 복사</button></div>
+<div><button id="exp">이미지로 저장</button><button id="copy">글로 복사</button></div>
 <textarea id="man" readonly hidden aria-label="복사할 내용"></textarea>
 </div></section>
-<dialog id="dlg" aria-label="이미지와 PDF로 저장"><div class="dh"><b>이미지·PDF로 저장</b><button class="x" id="cls">닫기</button></div>
+<dialog id="dlg" aria-label="이미지로 저장"><div class="dh"><b>이미지로 저장</b><button class="x" id="cls">닫기</button></div>
 <div class="opt"><label><input type="checkbox" id="ow" checked>이유 포함</label><label><input type="checkbox" id="og" checked>2027 목표 포함</label></div>
 <img id="pic" alt="저장될 이미지 미리보기">
 <p id="hint">버튼이 안 되면 이미지를 길게 눌러 저장하거나, Safari나 Chrome에서 열어주세요.</p>
-<div class="dl"><button id="spng">이미지 저장</button><button id="spdf">PDF 저장</button></div></dialog>
+<div class="dl"><button id="spng">이미지 저장</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
+<script src="questions.js"></script>
 <script>
 const $=i=>document.getElementById(i);
 const WHY='이유나 기억 한 줄';
-// 질문: [id, 제목, 답 힌트, 둘째 줄 힌트]
-const Q=[
-['food','올해의 음식','가장 맛있었던 한 끼'],
-['song','올해의 노래','가장 많이 들은 곡'],
-['watch','올해의 컨텐츠','영화, 드라마, 유튜브 뭐든'],
-['waste','올해의 헛돈','사놓고 한 번도 안 쓴 것'],
-['save','올해의 생존템','이거 없었으면 못 버텼다'],
-['first','올해 처음 해본 것','태어나서 처음이었던 일'],
-['quote','올해 기억에 남는 한 문장','책, 대사, 누가 해준 말 뭐든'],
-['moment','올해의 순간','가장 행복했던 날'],
-['quit','올해의 포기','그만두길 잘한 것'],
-['year','올해를 한 문장으로 하면?','나의 2026년은 …']];
-const G=[
-['n-health','2027년의 건강','꾸준히 운동하기','달성 기준 (예: 주 3번)'],
-['n-money','2027년의 돈','비상금 만들기','달성 기준 (예: 500만 원)'],
-['n-learn','2027년의 배움','영어 다시 시작하기','달성 기준 (예: 하루 20분)'],
-['n-work','2027년의 일','포트폴리오 완성하기','달성 기준 (예: 6월까지 3개)'],
-['n-try','2027년에 꼭 해볼 것','혼자 여행 가기','달성 기준 (예: 여름휴가 때 1번)'],
-['n-stop','2027년에 그만둘 것','자기 전 휴대폰 보기','달성 기준 (예: 밤 12시 이후 0번)'],
-['n-year','2027년을 한 문장으로 하면?','나의 2027년은 …','다짐 한 줄']];
 const KEY='yearend-2026-pending';
 let P={},undo,tt;
 try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
@@ -133,17 +109,15 @@ function fill(box,list,goal){const have={};
 function draw(){const q=[...Q,...added('c')],n=q.filter(([id])=>(get(id).a||'').trim()).length;
   fill($('qs'),q,false);fill($('gs'),[...G,...added('h')],true);
   $('cnt').textContent=n+' / '+q.length;
-  $('dots').innerHTML=q.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
-  const s=get('score').a||'';if($('score').value!==s)$('score').value=s}
-$('score').oninput=e=>{let v=e.target.value.replace(/\D/g,'');if(+v>100)v='100';e.target.value=v;put('score',{a:v})};
+  $('dots').innerHTML=q.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');}
 const add=(k,box)=>()=>{put(k+Date.now().toString(36),{kind:k,at:Date.now(),q:'',a:'',w:''});$(box).lastChild.querySelector('textarea').focus()};
 $('addc').onclick=add('c','qs');$('addh').onclick=add('h','gs');
 const answers=(list,k,name,why=true)=>[...list,...added(k)].map(([id,q])=>({q:q||get(id).q||name,a:(get(id).a||'').trim(),w:why?(get(id).w||'').trim():''})).filter(d=>d.a||d.w);
-$('copy').onclick=async()=>{const line=d=>`${d.q}: ${d.a}${d.w?` (${d.w})`:''}`,s=get('score').a,g=answers(G,'h','나의 목표');
-  const t=['2026 연말 결산','',...answers(Q,'c','나만의 질문').map(line),...(s?[`올해의 총점: ${s} / 100`]:[]),...(g.length?['','2027 목표','',...g.map(line)]:[])].join('\n');
+$('copy').onclick=async()=>{const line=d=>`${d.q}: ${d.a}${d.w?` (${d.w})`:''}`,g=answers(G,'h','나의 목표');
+  const t=['2026 연말 결산','',...answers(Q,'c','나만의 질문').map(line),...(g.length?['','2027 목표','',...g.map(line)]:[])].join('\n');
   try{await navigator.clipboard.writeText(t);toast('복사했어요. 메모나 노션에 붙여넣으세요')}catch{const m=$('man');m.hidden=false;m.value=t;m.focus();m.select()}};
 
-// 이미지와 PDF 만들기
+// 이미지 만들기
 const FF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',W=1080,M=64;
 function wrap(c,t,w){const o=[];
   for(const p of t.split('\n')){let l='';
@@ -161,43 +135,28 @@ function tile(c,d,x,y,w,dry){let h=30;
   if(d.a)h+=txt(c,d.a,x+32,y+h,w-64,38,700,'#12121a',dry);
   if(d.w)h+=6+txt(c,d.w,x+32,y+h+6,w-64,27,400,'#666674',dry);
   return h+28}
-function sheet(title,list,bg,score){
+function sheet(title,list,bg){
   const paint=(c,dry)=>{let y=M+txt(c,title,M,M,W-M*2,88,800,'#fff',dry)+30;const ys=[y,y],w=(W-M*2-20)/2;
     for(const d of list){const i=ys[0]<=ys[1]?0:1,x=M+i*(w+20),h=tile(c,d,x,ys[i],w,true);
       if(!dry){box(c,x,ys[i],w,h,'#fff');tile(c,d,x,ys[i],w,false)}ys[i]+=h+20}
     y=Math.max(...ys);
-    if(score){if(!dry){box(c,M,y,W-M*2,130,'#ff5b3a');txt(c,'올해의 총점',M+36,y+42,500,34,700,'#1c0702');c.textAlign='right';txt(c,score+' / 100',W-M-36,y+30,600,58,800,'#1c0702');c.textAlign='left'}y+=150}
     return y+M-20};
   const v=document.createElement('canvas'),c=v.getContext('2d'),h=Math.ceil(paint(c,true));
   v.width=W;v.height=h;c.fillStyle=bg;c.fillRect(0,0,W,h);paint(c,false);return v}
-function pdf(pages){const E=new TextEncoder(),parts=[],off=[];let n=0;
-  const w=x=>{const b=typeof x==='string'?E.encode(x):x;parts.push(b);n+=b.length},obj=(i,...x)=>{off[i]=n;w(i+' 0 obj\n');x.forEach(w);w('\nendobj\n')};
-  w('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');
-  obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
-  pages.forEach(([v,rgb],i)=>{const a=3+i*3,s=Math.min(595/v.width,842/v.height),iw=v.width*s,ih=v.height*s;
-    const j=Uint8Array.from(atob(v.toDataURL('image/jpeg',.93).split(',')[1]),c=>c.charCodeAt(0));
-    const t=`${rgb} rg 0 0 595 842 re f q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${((595-iw)/2).toFixed(2)} ${(842-ih).toFixed(2)} cm /I Do Q`;
-    obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${a+1} 0 R/Resources<</XObject<</I ${a+2} 0 R>>>>>>`);
-    obj(a+1,`<</Length ${t.length}>>stream\n${t}\nendstream`);
-    obj(a+2,`<</Type/XObject/Subtype/Image/Width ${v.width}/Height ${v.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`,j,'\nendstream')});
-  const x=n,N=off.length;
-  w(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
-  return new Blob(parts,{type:'application/pdf'})}
-let F={},run=0;
-async function build(){const me=++run,b=[$('spng'),$('spdf')];b.forEach(x=>x.disabled=true);
+let F,run=0;
+async function build(){const me=++run;$('spng').disabled=true;
   const q=answers(Q,'c','나만의 질문',$('ow').checked),g=$('og').checked?answers(G,'h','나의 목표'):[];
-  const all=JSON.stringify([q,g])+'0123456789/ 2026 연말 결산 올해의 총점 2027 목표';
+  const all=JSON.stringify([q,g])+'0123456789/ 2026 연말 결산 2027 목표';
   try{await Promise.race([Promise.all([400,600,700,800].map(w=>document.fonts.load(`${w} 40px "Pretendard Variable"`,all))),new Promise(r=>setTimeout(r,4000))])}catch{}
   if(me!==run)return;
-  const pages=[[sheet('2026 연말 결산',q,'#3137fd',get('score').a),'.192 .216 .992']];
-  if(g.length)pages.push([sheet('2027 목표',g,'#12121a'),'.071 .071 .102']);
-  const v=document.createElement('canvas');v.width=W;v.height=pages.reduce((s,p)=>s+p[0].height,0);
-  let y=0;for(const [p] of pages){v.getContext('2d').drawImage(p,0,y);y+=p.height}
+  const pages=[sheet('2026 연말 결산',q,'#3137fd')];
+  if(g.length)pages.push(sheet('2027 목표',g,'#12121a'));
+  const v=document.createElement('canvas');v.width=W;v.height=pages.reduce((s,p)=>s+p.height,0);
+  let y=0;for(const p of pages){v.getContext('2d').drawImage(p,0,y);y+=p.height}
   $('pic').src=v.toDataURL('image/png');
   const png=await new Promise(r=>v.toBlob(r,'image/png'));if(me!==run)return;
-  F={png,pdf:pdf(pages)};b.forEach(x=>x.disabled=false)}
-const save=k=>()=>{const a=document.createElement('a'),u=URL.createObjectURL(F[k]);a.href=u;a.download='2026 연말 결산.'+k;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)};
-$('spng').onclick=save('png');$('spdf').onclick=save('pdf');
+  F=png;$('spng').disabled=false}
+$('spng').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(F);a.href=u;a.download='2026 연말 결산.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 $('ow').onchange=$('og').onchange=build;
 $('exp').onclick=()=>{$('dlg').showModal();build()};
 $('cls').onclick=()=>$('dlg').close();
