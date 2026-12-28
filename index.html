@@ -41,7 +41,8 @@ button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .x{background:none;color:var(--soft);padding:8px;font-weight:500;font-size:14px;align-self:end}
 .add{margin-top:12px}
 .end .in{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
-.end button{background:#ffffff2e;margin-right:4px}
+.end .in>div{display:flex;flex-wrap:wrap;gap:8px}
+.end button{background:#ffffff2e}
 .end #exp{background:#fff;color:#12121a}
 #man{border:2px solid #fff;border-radius:12px;padding:12px;overflow:auto;height:200px}
 dialog{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:auto}
@@ -51,6 +52,7 @@ dialog::backdrop{background:#0009}
 .opt label{display:flex;gap:8px;align-items:center;min-height:44px}
 .opt input{width:20px;height:20px;accent-color:var(--blue)}
 #pic{display:block;width:100%;border-radius:12px;margin:8px 0 12px}
+#blank{margin:0;font-weight:600;color:var(--act)}
 #hint{margin:0 0 12px;font-size:14px;color:var(--soft)}
 .dl{display:flex;gap:8px;position:sticky;bottom:0}
 .dl button{flex:1;background:var(--blue);color:#fff}
@@ -70,11 +72,12 @@ dialog::backdrop{background:#0009}
 <button class="add" id="addh">목표 추가</button>
 </div></section>
 <section class="end"><div class="in"><h2>다 적었다면 간직하기</h2>
-<div><button id="exp">이미지로 저장</button><button id="copy">글로 복사</button></div>
+<div><button id="exp">이미지로 저장</button><button id="copy">글로 복사</button><button id="reset">처음부터 다시 쓰기</button></div>
 <textarea id="man" readonly hidden aria-label="복사할 내용"></textarea>
 </div></section>
 <dialog id="dlg" aria-label="이미지로 저장"><div class="dh"><b>이미지로 저장</b><button class="x" id="cls">닫기</button></div>
 <div class="opt"><label><input type="checkbox" id="ow" checked>이유 포함</label><label><input type="checkbox" id="og" checked>2027 목표 포함</label></div>
+<p id="blank" hidden>아직 적은 답이 없어서 빈 카드로 저장돼요.</p>
 <img id="pic" alt="저장될 이미지 미리보기">
 <p id="hint">버튼이 안 되면 이미지를 길게 눌러 저장하거나, Safari나 Chrome에서 열어주세요.</p>
 <div class="dl"><button id="spng">이미지 저장</button></div></dialog>
@@ -116,6 +119,9 @@ const answers=(list,k,name,why=true)=>[...list,...added(k)].map(([id,q])=>({q:q|
 $('copy').onclick=async()=>{const line=d=>`${d.q}: ${d.a}${d.w?` (${d.w})`:''}`,g=answers(G,'h','나의 목표');
   const t=['2026 연말 결산','',...answers(Q,'c','나만의 질문').map(line),...(g.length?['','2027 목표','',...g.map(line)]:[])].join('\n');
   try{await navigator.clipboard.writeText(t);toast('복사했어요. 메모나 노션에 붙여넣으세요')}catch{const m=$('man');m.hidden=false;m.value=t;m.focus();m.select()}};
+$('reset').onclick=()=>{if(!Object.keys(P).length)return toast('아직 적은 내용이 없어요');
+  if(!confirm('적은 내용을 모두 지우고 처음부터 다시 쓸까요?'))return;
+  const old=P;P={};$('man').hidden=true;stash();draw();scrollTo({top:0,behavior:'smooth'});toast('모두 지웠어요',()=>{P=old;stash();draw()})};
 
 // 이미지 만들기
 const FF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',W=1080,M=64;
@@ -134,6 +140,7 @@ function tile(c,d,x,y,w,dry){let h=30;
   h+=txt(c,d.q,x+32,y+h,w-64,26,600,'#3137fd',dry)+8;
   if(d.a)h+=txt(c,d.a,x+32,y+h,w-64,38,700,'#12121a',dry);
   if(d.w)h+=6+txt(c,d.w,x+32,y+h+6,w-64,27,400,'#666674',dry);
+  if(d.blank)h+=130;
   return h+28}
 function sheet(title,list,bg){
   const paint=(c,dry)=>{let y=M+txt(c,title,M,M,W-M*2,88,800,'#fff',dry)+30;const ys=[y,y],w=(W-M*2-20)/2;
@@ -145,11 +152,15 @@ function sheet(title,list,bg){
   v.width=W;v.height=h;c.fillStyle=bg;c.fillRect(0,0,W,h);paint(c,false);return v}
 let F,run=0;
 async function build(){const me=++run;$('spng').disabled=true;
-  const q=answers(Q,'c','나만의 질문',$('ow').checked),g=$('og').checked?answers(G,'h','나의 목표'):[];
+  let q=answers(Q,'c','나만의 질문',$('ow').checked),g=$('og').checked?answers(G,'h','나의 목표'):[];
+  const none=!q.length&&!g.length,empty=list=>list.map(([,q])=>({q,blank:true}));
+  if(none){q=empty(Q);if($('og').checked)g=empty(G)}
+  $('blank').hidden=!none;
   const all=JSON.stringify([q,g])+'0123456789/ 2026 연말 결산 2027 목표';
   try{await Promise.race([Promise.all([400,600,700,800].map(w=>document.fonts.load(`${w} 40px "Pretendard Variable"`,all))),new Promise(r=>setTimeout(r,4000))])}catch{}
   if(me!==run)return;
-  const pages=[sheet('2026 연말 결산',q,'#3137fd')];
+  const pages=[];
+  if(q.length)pages.push(sheet('2026 연말 결산',q,'#3137fd'));
   if(g.length)pages.push(sheet('2027 목표',g,'#12121a'));
   const v=document.createElement('canvas');v.width=W;v.height=pages.reduce((s,p)=>s+p.height,0);
   let y=0;for(const p of pages){v.getContext('2d').drawImage(p,0,y);y+=p.height}
