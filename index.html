@@ -39,7 +39,8 @@ button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .a{font-weight:700;font-size:21px;line-height:1.35;letter-spacing:-.02em}
 .w{color:var(--soft);padding-top:0}
 .x{background:none;color:var(--soft);padding:8px;font-weight:500;font-size:14px;align-self:end}
-.add{margin-top:12px}
+.act{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px}
+.act .x{align-self:center;text-decoration:underline;text-underline-offset:3px}
 .end .in{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
 .end .in>div{display:flex;flex-wrap:wrap;gap:8px}
 .end button{background:#ffffff2e}
@@ -64,15 +65,15 @@ dialog::backdrop{background:#0009}
 <b id="cnt">0 / 10</b><div id="dots"></div><p id="stat" role="status"></p>
 </div></section>
 <section class="ans"><div class="in"><div class="list" id="qs"></div>
-<button class="add" id="addc">질문 추가</button>
+<div class="act"><button id="addc">질문 추가</button><button class="x" id="resetc">처음부터 다시 쓰기</button></div>
 </div></section>
 <section class="next"><div class="in"><h2>2027 목표</h2>
 <p>떠오르는 것만 적어도 돼요. 달성 기준까지 정해두면 연말에 돌아보기 쉬워요.</p>
 <div class="list" id="gs"></div>
-<button class="add" id="addh">목표 추가</button>
+<div class="act"><button id="addh">목표 추가</button><button class="x" id="reseth">처음부터 다시 쓰기</button></div>
 </div></section>
 <section class="end"><div class="in"><h2>다 적었다면 간직하기</h2>
-<div><button id="exp">이미지로 저장</button><button id="copy">글로 복사</button><button id="reset">처음부터 다시 쓰기</button></div>
+<div><button id="exp">이미지로 저장</button><button id="copy">글로 복사</button></div>
 <textarea id="man" readonly hidden aria-label="복사할 내용"></textarea>
 </div></section>
 <dialog id="dlg" aria-label="이미지로 저장"><div class="dh"><b>이미지로 저장</b><button class="x" id="cls">닫기</button></div>
@@ -119,9 +120,13 @@ const answers=(list,k,name,why=true)=>[...list,...added(k)].map(([id,q])=>({q:q|
 $('copy').onclick=async()=>{const line=d=>`${d.q}: ${d.a}${d.w?` (${d.w})`:''}`,g=answers(G,'h','나의 목표');
   const t=['2026 연말 결산','',...answers(Q,'c','나만의 질문').map(line),...(g.length?['','2027 목표','',...g.map(line)]:[])].join('\n');
   try{await navigator.clipboard.writeText(t);toast('복사했어요. 메모나 노션에 붙여넣으세요')}catch{const m=$('man');m.hidden=false;m.value=t;m.focus();m.select()}};
-$('reset').onclick=()=>{if(!Object.keys(P).length)return toast('아직 적은 내용이 없어요');
-  if(!confirm('적은 내용을 모두 지우고 처음부터 다시 쓸까요?'))return;
-  const old=P;P={};$('man').hidden=true;stash();draw();scrollTo({top:0,behavior:'smooth'});toast('모두 지웠어요',()=>{P=old;stash();draw()})};
+const isGoal=id=>id.startsWith('n-')||get(id).kind==='h';
+const reset=(goal,name,box)=>()=>{const ids=Object.keys(P).filter(id=>isGoal(id)===goal);
+  if(!ids.some(id=>P[id].kind||P[id].a||P[id].w))return toast(name+'에 아직 적은 내용이 없어요');
+  if(!confirm(name+'에 적은 내용만 모두 지우고 다시 쓸까요?'))return;
+  const old=P;P=Object.fromEntries(Object.entries(P).filter(([id])=>!ids.includes(id)));
+  $('man').hidden=true;stash();draw();$(box).firstChild.scrollIntoView({block:'center'});toast(name+' 내용을 지웠어요',()=>{P={...P,...Object.fromEntries(ids.map(id=>[id,old[id]]))};stash();draw()})};
+$('resetc').onclick=reset(false,'2026 연말 결산','qs');$('reseth').onclick=reset(true,'2027 목표','gs');
 
 // 이미지 만들기
 const FF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',W=1080,M=64;
